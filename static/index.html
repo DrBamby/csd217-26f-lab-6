@@ -10,6 +10,13 @@
       margin: 2rem;
     }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "zod": "https://jsdelivr.net"
+      }
+    }
+  </script>
   <script type="module">
 
     import './components/stock-dashboard.js';
@@ -40,25 +47,19 @@
       }, 1000);
     }
 
-    // TODO: Replace this hand-written validation with the Zod schema per lab instructions
     async function validateInput(changeEvent) {
-      const updatedValue = +(changeEvent.target.value);
-      const min = 50;
-      const max = 5000;
-      if (!isNaN(updatedValue)
-        && updatedValue <= max
-        && updatedValue >= min
-      ) {
+      const parsed = refreshRateSchema.safeParse({ refreshRate: changeEvent.target.value });
+      if (parsed.success) {
         const data = await tryFetchData('/refreshRate', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refreshRate: updatedValue })
+          body: JSON.stringify(parsed.data)
         });
         if (data) {
           refreshRate = data.refreshRate;
         }
       } else {
-        showInputError(`Sorry, must be a number between ${min} and ${max}`);
+        showInputError(parsed.error.issues[0].message);
         changeEvent.stopPropagation();
       }
     }
@@ -118,3 +119,5 @@
 </body>
 
 </html>
+
+

@@ -7,12 +7,14 @@ export class StockInfo extends LitElement {
         this.previousValue = null; // previous price (worked out in willUpdate)
         this.history = [];         // last {maxHistory} prices (worked out in willUpdate)
         this.maxHistory = 6;       // how many previous values do we want to keep
+        this.starred = false;
     }
     static styles = [stockInfoCss];
     static properties = {
         currentValue: { type: Number },
         name: { type: String },
         symbol: { type: String },
+        starred: { type: Boolean },
         // Internal state: worked out by this component itself, never set from outside
         previousValue: { state: true },
         history: { state: true }
@@ -40,6 +42,14 @@ export class StockInfo extends LitElement {
         }
     }
 
+    onStarClick() {
+        this.dispatchEvent(new CustomEvent('star-toggle', {
+            detail: { symbol: this.symbol, starred: !this.starred },
+            bubbles: true,
+            composed: true
+        }));
+    }
+
     render() {
         const change = this.currentValue - this.previousValue;
         const changePct = ((change / this.previousValue) * 100) || 0;
@@ -52,6 +62,12 @@ export class StockInfo extends LitElement {
         <div class="stock-info">
             <div class="name">
                 <strong>${this.name} ${this.symbol}</strong>
+                <button
+                    class="star"
+                    title=${this.starred ? 'Remove from watch list' : 'Add to watch list'}
+                    @click=${this.onStarClick}>
+                    ${this.starred ? '★' : '☆'}
+                </button>
             </div>
             <div class="stock-details">
                 <div>
